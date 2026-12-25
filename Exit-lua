@@ -1,0 +1,146 @@
+-- There is an Exit | ESP + SPEED KETIK | FINAL FOR GITHUB
+local p = game.Players.LocalPlayer
+local RunService = game:GetService("RunService")
+if p.PlayerGui:FindFirstChild("ExitHubFinal") then p.PlayerGui.ExitHubFinal:Destroy() end
+
+local ESPMonster = false
+local ESPLoot = false
+local ESPExit = false
+local SpeedOn = false
+local SpeedVal = 50
+
+local g = Instance.new("ScreenGui")
+g.Name = "ExitHubFinal"
+g.ResetOnSpawn = false
+g.Parent = p.PlayerGui
+
+local f = Instance.new("Frame")
+f.Size = UDim2.new(0, 250, 0, 335)
+f.Position = UDim2.new(0.5, -125, 0.5, -167)
+f.BackgroundColor3 = Color3.fromRGB(20,20,20)
+f.Active = true
+f.Draggable = true
+f.Parent = g
+
+local t = Instance.new("TextLabel")
+t.Size = UDim2.new(1,0,0,35)
+t.Text = "EXIT HUB - ESP + SPEED"
+t.TextColor3 = Color3.new(1,1,1)
+t.BackgroundColor3 = Color3.fromRGB(0,110,200)
+t.TextScaled = true
+t.Parent = f
+
+local function btn(nama, y, cb)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,-20,0,38)
+    b.Position = UDim2.new(0,10,0,y)
+    b.Text = nama.." : OFF"
+    b.BackgroundColor3 = Color3.fromRGB(45,45,45)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextScaled = true
+    b.Parent = f
+    local on = false
+    b.MouseButton1Click:Connect(function()
+        on = not on
+        if on then b.Text = nama.." : ON"; b.BackgroundColor3 = Color3.fromRGB(0,170,60)
+        else b.Text = nama.." : OFF"; b.BackgroundColor3 = Color3.fromRGB(45,45,45) end
+        cb(on)
+    end)
+    return b
+end
+
+btn("ESP MONSTER", 45, function(v) ESPMonster = v end)
+btn("ESP LOOT", 90, function(v) ESPLoot = v end)
+btn("ESP EXIT", 135, function(v) ESPExit = v end)
+btn("SPEED", 180, function(v) SpeedOn = v end)
+
+-- KOTAK KETIK SPEED
+local lblSpeed = Instance.new("TextLabel")
+lblSpeed.Size = UDim2.new(1,-20,0,20)
+lblSpeed.Position = UDim2.new(0,10,0,225)
+lblSpeed.Text = "KETIK SPEED DI BAWAH:"
+lblSpeed.TextColor3 = Color3.new(1,1,1)
+lblSpeed.BackgroundTransparency = 1
+lblSpeed.TextScaled = true
+lblSpeed.Parent = f
+
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(1,-20,0,40)
+box.Position = UDim2.new(0,10,0,248)
+box.Text = "50"
+box.PlaceholderText = "Ketik speed, contoh: 100"
+box.BackgroundColor3 = Color3.fromRGB(255,255,255)
+box.TextColor3 = Color3.fromRGB(0,0,0)
+box.TextScaled = true
+box.ClearTextOnFocus = false
+box.Parent = f
+
+box.FocusLost:Connect(function(enter)
+    local num = tonumber(box.Text)
+    if num then
+        SpeedVal = num
+        box.Text = tostring(num)
+    else
+        box.Text = tostring(SpeedVal)
+    end
+end)
+
+local info = Instance.new("TextLabel")
+info.Size = UDim2.new(1,-20,0,20)
+info.Position = UDim2.new(0,10,0,295)
+info.Text = "Speed aktif: 50"
+info.TextColor3 = Color3.fromRGB(0,255,0)
+info.BackgroundTransparency = 1
+info.TextScaled = true
+info.Parent = f
+
+RunService.Heartbeat:Connect(function()
+    info.Text = "Speed aktif: "..tostring(SpeedVal)
+    local hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
+    if hum then if SpeedOn then hum.WalkSpeed = SpeedVal else hum.WalkSpeed = 16 end end
+end)
+
+local function isPlayer(m)
+    for _, plr in pairs(game.Players:GetPlayers()) do if plr.Character == m then return true end end
+    return false
+end
+
+local function addESP(obj, color, text)
+    if obj:FindFirstChild("ESP_HL") then return end
+    local hl = Instance.new("Highlight")
+    hl.Name = "ESP_HL"; hl.FillColor = color; hl.OutlineColor = color; hl.FillTransparency = 0.5; hl.Adornee = obj; hl.Parent = obj
+    local bill = Instance.new("BillboardGui")
+    bill.Name = "ESP_LBL"; bill.Size = UDim2.new(0,120,0,25); bill.AlwaysOnTop = true; bill.Parent = obj
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1,0,1,0); lbl.BackgroundTransparency = 1; lbl.Text = text; lbl.TextColor3 = Color3.new(1,1,1); lbl.TextStrokeTransparency = 0; lbl.TextScaled = true; lbl.Font = Enum.Font.GothamBold; lbl.Parent = bill
+    local hrp = obj:FindFirstChild("HumanoidRootPart")
+    if hrp then bill.Adornee = hrp end
+    if obj:IsA("BasePart") then bill.Adornee = obj end
+end
+
+local function delESP(obj)
+    local hl = obj:FindFirstChild("ESP_HL"); if hl then hl:Destroy() end
+    local lb = obj:FindFirstChild("ESP_LBL"); if lb then lb:Destroy() end
+end
+
+task.spawn(function()
+    while task.wait(0.3) do
+        for _, obj in pairs(game.Workspace:GetDescendants()) do
+            if obj:IsA("Model") and obj:FindFirstChild("HumanoidRootPart") and obj:FindFirstChildOfClass("Humanoid") then
+                if not isPlayer(obj) then
+                    if ESPMonster then addESP(obj, Color3.fromRGB(255,0,0), "MONSTER") else delESP(obj) end
+                end
+            end
+            if obj:IsA("BasePart") or obj:IsA("Model") then
+                local n = string.lower(obj.Name)
+                if string.find(n, "loot") or string.find(n, "item") or string.find(n, "coin") or string.find(n, "money") then
+                    if ESPLoot then addESP(obj, Color3.fromRGB(255,255,0), "LOOT") else delESP(obj) end
+                end
+                if string.find(n, "exit") or string.find(n, "portal") or string.find(n, "escape") then
+                    if ESPExit then addESP(obj, Color3.fromRGB(0,255,0), "EXIT!") else delESP(obj) end
+                end
+            end
+        end
+    end
+end)
+print("EXIT HUB KETIK SPEED LOADED")
